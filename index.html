@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style id="app-style">
+    :root {
+      --primary: #FF9A8B;
+      --secondary: #FF6A88;
+      --tertiary: #A16BFE;
+      --text-dark: #333333;
+      --text-light: #ffffff;
+      --success: #4CAF50;
+      --warning: #FFC107;
+      --danger: #FF5252;
+      --info: #2196F3;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease-in-out;
+    }
+
+    .dark-mode {
+      --primary: #3D3D3D;
+      --secondary: #212121;
+      --tertiary: #6B46C1;
+      --text-dark: #F0F0F0;
+      --text-light: #333333;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--tertiary));
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: var(--transition);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      transition: var(--transition);
+    }
+
+    .dark-mode .container {
+      background-color: rgba(33, 33, 33, 0.9);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 700;
+      color: var(--text-dark);
+      transition: var(--transition);
+    }
+
+    .input-group {
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 500;
+      color: var(--text-dark);
+      transition: var(--transition);
+    }
+
+    input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: var(--radius);
+      font-size: 16px;
+      transition: var(--transition);
+      background-color: white;
+      color: var(--text-dark);
+    }
+
+    .dark-mode input {
+      background-color: #424242;
+      border-color: #616161;
+      color: var(--text-dark);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--tertiary);
+      box-shadow: 0 0 15px rgba(161, 107, 254, 0.3);
+      animation: glow 1.5s infinite alternate;
+    }
+
+    @keyframes glow {
+      0% {
+        box-shadow: 0 0 5px rgba(161, 107, 254, 0.3);
+      }
+      100% {
+        box-shadow: 0 0 20px rgba(161, 107, 254, 0.6);
+      }
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--tertiary), var(--secondary));
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 15px;
+      box-shadow: 0 5px 15px rgba(161, 107, 254, 0.4);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 20px rgba(161, 107, 254, 0.5);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #e0e0e0, #b0b0b0);
+      color: var(--text-dark);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-share {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+    }
+
+    .result-container {
+      text-align: center;
+      margin-top: 30px;
+      opacity: 0;
+      transition: var(--transition);
+      transform: translateY(20px);
+      height: 0;
+      overflow: hidden;
+    }
+
+    .result-container.show {
+      opacity: 1;
+      transform: translateY(0);
+      height: auto;
+    }
+
+    .bmi-value {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--tertiary);
+    }
+
+    .bmi-category {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--text-dark);
+    }
+
+    .emoji {
+      font-size: 4rem;
+      margin: 15px 0;
+      display: inline-block;
+    }
+
+    .emoji-wiggle {
+      animation: wiggle 1s ease-in-out;
+    }
+
+    .emoji-bounce {
+      animation: bounce 1s ease-in-out;
+    }
+
+    .emoji-pop {
+      animation: pop 1s ease-in-out;
+    }
+
+    .emoji-shake {
+      animation: shake 1s ease-in-out;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-15deg); }
+      75% { transform: rotate(15deg); }
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-30px); }
+      60% { transform: translateY(-15px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+      20%, 40%, 60%, 80% { transform: translateX(10px); }
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+      transform: translateY(0);
+      animation: confetti-fall 3s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(720deg);
+      }
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 15px;
+      background-color: #e0e0e0;
+      border-radius: 10px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(to right, #4CAF50, #FFEB3B, #FF5252);
+      transition: width 1s ease-in-out;
+      border-radius: 10px;
+    }
+
+    .health-tip {
+      background-color: rgba(161, 107, 254, 0.1);
+      padding: 15px;
+      border-radius: var(--radius);
+      border-left: 5px solid var(--tertiary);
+      margin: 20px 0;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+
+    .dark-mode .health-tip {
+      background-color: rgba(161, 107, 254, 0.2);
+    }
+
+    .buttons-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .buttons-group .btn {
+      margin-bottom: 0;
+    }
+
+    .history-toggle {
+      text-align: center;
+      margin-top: 20px;
+      cursor: pointer;
+      color: var(--tertiary);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .history-toggle:hover {
+      text-decoration: underline;
+    }
+
+    .history-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease;
+    }
+
+    .history-panel.show {
+      max-height: 500px;
+      margin-top: 20px;
+    }
+
+    .history-item {
+      padding: 10px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dark-mode .history-item {
+      border-color: #616161;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      .btn {
+        padding: 12px;
+      }
+
+      .buttons-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button class="theme-toggle" id="themeToggle">
+      <i class="fas fa-moon"></i>
+    </button>
+    
+    <h1>BMI Calculator</h1>
+    
+    <div class="input-group">
+      <label for="height">Height (cm)</label>
+      <input type="number" id="height" placeholder="Enter your height" autofocus>
+    </div>
+    
+    <div class="input-group">
+      <label for="weight">Weight (kg)</label>
+      <input type="number" id="weight" placeholder="Enter your weight">
+    </div>
+    
+    <button class="btn" id="calculateBtn">Calculate BMI</button>
+    
+    <div class="result-container" id="resultContainer">
+      <div class="bmi-value" id="bmiValue">0.0</div>
+      <div class="bmi-category" id="bmiCategory">Category</div>
+      <div class="emoji" id="emoji">😄</div>
+      
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      
+      <div class="health-tip" id="healthTip">
+        Your personalized health tip will appear here.
+      </div>
+      
+      <div class="buttons-group">
+        <button class="btn btn-share" id="shareBtn">
+          <i class="fab fa-whatsapp"></i> Share on WhatsApp
+        </button>
+        <button class="btn btn-reset" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    
+    <div class="history-toggle" id="historyToggle">
+      View History
+    </div>
+    
+    <div class="history-panel" id="historyPanel">
+      <!-- History items will be added here -->
+    </div>
+  </div>
+
+  <audio id="buttonSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+
+  <script id="app-script">
+    document.addEventListener('DOMContentLoaded', function() {
+      // DOM Elements
+      const heightInput = document.getElementById('height');
+      const weightInput = document.getElementById('weight');
+      const calculateBtn = document.getElementById('calculateBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const resultContainer = document.getElementById('resultContainer');
+      const bmiValue = document.getElementById('bmiValue');
+      const bmiCategory = document.getElementById('bmiCategory');
+      const emoji = document.getElementById('emoji');
+      const progressBar = document.getElementById('progressBar');
+      const healthTip = document.getElementById('healthTip');
+      const themeToggle = document.getElementById('themeToggle');
+      const historyToggle = document.getElementById('historyToggle');
+      const historyPanel = document.getElementById('historyPanel');
+      const buttonSound = document.getElementById('buttonSound');
+      
+      // Focus on height input when page loads
+      heightInput.focus();
+
+      // Theme toggle
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        
+        if (document.body.classList.contains('dark-mode')) {
+          themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+          themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+      });
+
+      // Calculate BMI
+      calculateBtn.addEventListener('click', () => {
+        buttonSound.play();
+        
+        const height = parseFloat(heightInput.value);
+        const weight = parseFloat(weightInput.value);
+        
+        if (isNaN(height) || isNaN(weight) || height <= 0 || weight <= 0) {
+          alert('Please enter valid height and weight values.');
+          return;
+        }
+        
+        // Calculate BMI
+        const heightInMeters = height / 100;
+        const bmi = weight / (heightInMeters * heightInMeters);
+        const roundedBmi = Math.round(bmi * 10) / 10;
+        
+        // Determine BMI category and emoji
+        let category, emojiIcon, emojiClass, tipText, progressPercentage;
+        
+        if (bmi < 18.5) {
+          category = 'Underweight';
+          emojiIcon = '🥺';
+          emojiClass = 'emoji-wiggle';
+          tipText = 'Try to include more nutrient-dense foods in your diet and consider consulting with a nutritionist.';
+          progressPercentage = (bmi / 50) * 100; // Assuming 0-50 scale
+        } else if (bmi < 25) {
+          category = 'Normal';
+          emojiIcon = '😄';
+          emojiClass = 'emoji-bounce';
+          tipText = 'Great job! Maintain your healthy lifestyle with regular exercise and balanced nutrition.';
+          progressPercentage = ((bmi - 18.5) / (25 - 18.5)) * 100 * 0.33 + 33; // Maps to middle third of progress bar
+        } else if (bmi < 30) {
+          category = 'Overweight';
+          emojiIcon = '😮';
+          emojiClass = 'emoji-pop';
+          tipText = 'Consider incorporating more physical activity and reducing portion sizes to achieve a healthier weight.';
+          progressPercentage = ((bmi - 25) / (30 - 25)) * 100 * 0.33 + 66; // Maps to final third of progress bar
+        } else {
+          category = 'Obese';
+          emojiIcon = '🐷';
+          emojiClass = 'emoji-shake';
+          tipText = 'It\'s recommended to consult with a healthcare provider to develop a weight management plan.';
+          progressPercentage = 100;
+        }
+        
+        // Set max percentage to 100
+        progressPercentage = Math.min(progressPercentage, 100);
+        
+        // Animate BMI value
+        animateNumber(0, roundedBmi, 1500, function(val) {
+          bmiValue.textContent = val.toFixed(1);
+        });
+        
+        // Update UI
+        bmiCategory.textContent = category;
+        emoji.textContent = emojiIcon;
+        emoji.className = 'emoji ' + emojiClass;
+        healthTip.textContent = tipText;
+        progressBar.style.width = progressPercentage + '%';
+        
+        // Show result container
+        resultContainer.classList.add('show');
+        
+        // Create confetti
+        createConfetti();
+        
+        // Save to history
+        saveToHistory(roundedBmi, category, emojiIcon);
+      });
+      
+      // Reset form
+      resetBtn.addEventListener('click', () => {
+        buttonSound.play();
+        
+        heightInput.value = '';
+        weightInput.value = '';
+        resultContainer.classList.remove('show');
+        
+        setTimeout(() => {
+          heightInput.focus();
+        }, 300);
+      });
+      
+      // Share on WhatsApp
+      shareBtn.addEventListener('click', () => {
+        buttonSound.play();
+        
+        const bmiText = bmiValue.textContent;
+        const categoryText = bmiCategory.textContent;
+        const emojiText = emoji.textContent;
+        
+        const shareText = `My BMI is ${bmiText} (${categoryText}) ${emojiText}`;
+        const encodedText = encodeURIComponent(shareText);
+        
+        window.open(`https://wa.me/?text=${encodedText}`, '_blank');
+      });
+      
+      // Toggle history panel
+      historyToggle.addEventListener('click', () => {
+        historyPanel.classList.toggle('show');
+        
+        if (historyPanel.classList.contains('show')) {
+          historyToggle.textContent = 'Hide History';
+          displayHistory();
+        } else {
+          historyToggle.textContent = 'View History';
+        }
+      });
+      
+      // Utility functions
+      function animateNumber(start, end, duration, callback) {
+        const startTime = performance.now();
+        
+        function updateNumber(currentTime) {
+          const elapsedTime = currentTime - startTime;
+          const progress = Math.min(elapsedTime / duration, 1);
+          const value = start + progress * (end - start);
+          
+          callback(value);
+          
+          if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+          }
+        }
+        
+        requestAnimationFrame(updateNumber);
+      }
+      
+      function createConfetti() {
+        const container = document.querySelector('.container');
+        const colors = ['#FF5252', '#4CAF50', '#2196F3', '#FFEB3B', '#FF9800', '#9C27B0'];
+        
+        for (let i = 0; i < 50; i++) {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+          confetti.style.width = (Math.random() * 10 + 5) + 'px';
+          confetti.style.height = (Math.random() * 10 + 5) + 'px';
+          
+          container.appendChild(confetti);
+          
+          // Remove confetti after animation
+          setTimeout(() => {
+            confetti.remove();
+          }, 5000);
+        }
+      }
+      
+      function saveToHistory(bmi, category, emoji) {
+        let history = JSON.parse(localStorage.getItem('bmiHistory')) || [];
+        
+        const newEntry = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString(),
+          bmi: bmi,
+          category: category,
+          emoji: emoji
+        };
+        
+        history.unshift(newEntry);
+        
+        // Keep only the latest 10 entries
+        if (history.length > 10) {
+          history = history.slice(0, 10);
+        }
+        
+        localStorage.setItem('bmiHistory', JSON.stringify(history));
+        
+        // Update history panel if visible
+        if (historyPanel.classList.contains('show')) {
+          displayHistory();
+        }
+      }
+      
+      function displayHistory() {
+        const history = JSON.parse(localStorage.getItem('bmiHistory')) || [];
+        
+        historyPanel.innerHTML = '';
+        
+        if (history.length === 0) {
+          historyPanel.innerHTML = '<div class="history-item">No history available</div>';
+          return;
+        }
+        
+        history.forEach(entry => {
+          const historyItem = document.createElement('div');
+          historyItem.className = 'history-item';
+          historyItem.innerHTML = `
+            <div>${entry.date}</div>
+            <div>BMI: ${entry.bmi} - ${entry.category} ${entry.emoji}</div>
+          `;
+          
+          historyPanel.appendChild(historyItem);
+        });
+      }
+      
+      // Input field glow effect
+      [heightInput, weightInput].forEach(input => {
+        input.addEventListener('focus', () => {
+          input.style.boxShadow = '0 0 15px rgba(161, 107, 254, 0.3)';
+        });
+        
+        input.addEventListener('blur', () => {
+          input.style.boxShadow = 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
